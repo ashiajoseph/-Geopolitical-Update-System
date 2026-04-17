@@ -1,0 +1,35 @@
+countries:
+  - name: United States
+    code: us
+    rss_feeds:
+      - http://feeds.bbci.co.uk/news/world/rss.xml
+      - https://news.google.com/rss/search?q=United+States+foreign+policy&hl=en-US&gl=US&ceid=US:en
+      - http://rss.cnn.com/rss/edition_world.rss
+    keywords:
+      - US
+      - United States
+      - Washington
+
+  - name: Israel
+    code: il
+    rss_feeds:
+      - https://www.aljazeera.com/xml/rss/all.xml
+      - https://www.timesofisrael.com/feed/
+      - https://news.google.com/rss/search?q=Israel+war+Middle+East&hl=en-US&gl=US&ceid=US:en
+    keywords:
+      - Israel
+      - Jerusalem
+      - Tel Aviv
+
+  - name: Iran
+    code: ir
+    rss_feeds:
+      - https://www.tehrantimes.com/rss
+      - https://www.al-monitor.com/rss
+      - https://irannewsdaily.com/feed/
+      - https://ifpnews.com/feed/
+
+    keywords:
+      - Iran
+      - Tehran
+      - Revolutionary Guard
