@@ -4,6 +4,7 @@ from typing import List, Dict, Set
 
 from src.config_loader import load_country_config
 from src.rss_collector import collect_country_news
+from src.supabase_client import SupabasePersistence
 
 # Configure paths
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +43,13 @@ def main() -> None:
         all_articles.extend(articles)
 
     logger.info("Total articles collected: %d", len(all_articles))
+
+    persistence = SupabasePersistence()
+    if persistence.ready:
+        persistence.save_raw_articles(all_articles)
+    else:
+        logger.warning("Supabase persistence is unavailable. Raw articles will not be saved.")
+
     logger.info("Finished initial startup")
 
 

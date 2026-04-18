@@ -19,12 +19,12 @@ def generate_article_id(entry: Dict[str, object], source_url: str) -> str:
     return hashlib.sha256(fallback.encode("utf-8")).hexdigest()
 
 
-def normalize_entry(entry: Dict[str, object], country_code: str, source_url: str) -> Dict[str, object]:
+def map_to_article(entry: Dict[str, object], country_code: str, source_url: str) -> Dict[str, object]:
     return {
         "id": generate_article_id(entry, source_url),
         "country": country_code,
         "title": entry.get("title", ""),
-        "summary": entry.get("summary_detail", entry.get("summary", entry.get("content" ""))),
+        "summary": entry.get("summary_detail", entry.get("summary", entry.get("content", ""))),
         "url": entry.get("link", ""),
         "published_at": entry.get("published", entry.get("updated", "")),
         "source": source_url,
@@ -63,10 +63,11 @@ def collect_country_news(country: Dict[str, object], seen_ids: Set[str]) -> List
             continue
 
         entries = getattr(feed, "entries", [])
-        logger.info("Found %d entries for country %s", len(entries),  country_name)
-        logger.info(entries[0])
+        # logger.info("Found %d entries for country %s", len(entries),  country_name)
+        # logger.info(entries[0])
+
         for entry in entries:
-            article = normalize_entry(entry, country_code, feed_url)
+            article = map_to_article(entry, country_code, feed_url)
             if article["id"] in seen_ids:
                 logger.debug("Duplicate article skipped: %s", article["title"])
                 continue
