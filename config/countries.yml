@@ -3,8 +3,11 @@ countries:
     code: us
     rss_feeds:
       - http://feeds.bbci.co.uk/news/world/rss.xml
-      - https://news.google.com/rss/search?q=United+States+foreign+policy&hl=en-US&gl=US&ceid=US:en
+      - https://www.washingtontimes.com/rss/headlines/news/inside-the-ring/
+      - https://www.washingtontimes.com/rss/headlines/news/threat-status/
+      - https://www.washingtontimes.com/rss/headlines/news/security/
       - http://rss.cnn.com/rss/edition_world.rss
+      - https://www.cbsnews.com/latest/rss/main
     keywords:
       - US
       - United States
@@ -16,6 +19,10 @@ countries:
       - https://www.aljazeera.com/xml/rss/all.xml
       - https://www.timesofisrael.com/feed/
       - https://news.google.com/rss/search?q=Israel+war+Middle+East&hl=en-US&gl=US&ceid=US:en
+      - https://www.jpost.com/rss/rssfeedsarabisraeliconflict.aspx
+      - https://www.jpost.com/rss/rssfeedspoliticsdiplomacy.aspx
+      - https://www.jpost.com/rss/rssfeedsisraelnews.aspx
+      - https://www.jpost.com/rss/rssfeedsiran
     keywords:
       - Israel
       - Jerusalem
@@ -28,7 +35,8 @@ countries:
       - https://www.al-monitor.com/rss
       - https://irannewsdaily.com/feed/
       - https://ifpnews.com/feed/
-
+      - https://en.mehrnews.com/rss
+      - https://www.tehrantimes.com/rss/tp/698
     keywords:
       - Iran
       - Tehran
