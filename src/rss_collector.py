@@ -48,12 +48,12 @@ def fetch_rss_feed(url: str) -> Dict[str, object]:
         scraper = cloudscraper.create_scraper(
             browser={
                 'browser': 'chrome',
-                'platform': 'ios',
+                'platform': 'windows',
                 'desktop': True
             }
         )
 
-        response = scraper.get(url, timeout=15)
+        response = scraper.get(url, timeout=30)
         response.raise_for_status()
 
         # Parse the raw text content with feedparser
