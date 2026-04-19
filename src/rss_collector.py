@@ -2,7 +2,7 @@ import hashlib
 import logging
 import time
 from typing import Dict, List, Set
-
+import cloudscraper
 import feedparser
 
 logger = logging.getLogger(__name__)
@@ -18,13 +18,24 @@ def generate_article_id(entry: Dict[str, object], source_url: str) -> str:
     fallback = f"{source_url}|{title}"
     return hashlib.sha256(fallback.encode("utf-8")).hexdigest()
 
+from bs4 import BeautifulSoup
 
-def map_to_article(entry: Dict[str, object], country_code: str, source_url: str) -> Dict[str, object]:
+def clean_summary(text):
+    if not text:
+        print("No summary text to clean.")
+        return ""
+
+    soup = BeautifulSoup(text, 'html.parser')
+    clean = soup.get_text(separator=" ", strip=True)
+    return clean
+
+def map_to_article(entry: Dict[str, object], country_code: str, country_name: str, source_url: str) -> Dict[str, object]:
     return {
         "id": generate_article_id(entry, source_url),
-        "country": country_code,
+        "country_code": country_code,
+        "country_name": country_name,
         "title": entry.get("title", ""),
-        "summary": entry.get("summary_detail", entry.get("summary", entry.get("content", ""))),
+        "summary": clean_summary(entry.get("summary", entry.get("summary_detail", entry.get("description", "")))),
         "url": entry.get("link", ""),
         "published_at": entry.get("published", entry.get("updated", "")),
         "source": source_url,
@@ -32,12 +43,25 @@ def map_to_article(entry: Dict[str, object], country_code: str, source_url: str)
 
 
 def fetch_rss_feed(url: str) -> Dict[str, object]:
-    logger.info("Fetching RSS feed: %s", url)
+    # logger.info("Fetching RSS feed via Chrome-mimic: %s", url)
     try:
-        feed = feedparser.parse(url)
-    except Exception:
-        logger.exception("Failed to parse RSS feed: %s", url)
-        raise
+        scraper = cloudscraper.create_scraper(
+            browser={
+                'browser': 'chrome',
+                'platform': 'ios',
+                'desktop': True
+            }
+        )
+
+        response = scraper.get(url, timeout=15)
+        response.raise_for_status()
+
+        # Parse the raw text content with feedparser
+        feed = feedparser.parse(response.text)
+
+    except Exception as e:
+        logger.exception("Failed to fetch feed: %s", url)
+        raise e
 
     if feed.bozo:
         logger.warning("Feed parser reported a problem for %s: %s", url, getattr(feed, "bozo_exception", "unknown"))
@@ -67,7 +91,10 @@ def collect_country_news(country: Dict[str, object], seen_ids: Set[str]) -> List
         # logger.info(entries[0])
 
         for entry in entries:
-            article = map_to_article(entry, country_code, feed_url)
+            article = map_to_article(entry, country_code, country_name, feed_url)
+            if not article.get("summary") or not article["summary"].strip():
+                continue
+
             if article["id"] in seen_ids:
                 logger.debug("Duplicate article skipped: %s", article["title"])
                 continue
