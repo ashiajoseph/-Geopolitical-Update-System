@@ -1,9 +1,9 @@
 import logging
 from pathlib import Path
-from typing import List, Dict, Set
-
+from typing import List, Dict
+from src.agents.collect_reports import collect_reports
 from src.config_loader import load_country_config
-from src.rss_collector import collect_country_news
+from src.rss_collector import collect_all_news
 from src.supabase_client import SupabasePersistence
 
 # Configure paths
@@ -34,23 +34,20 @@ def main() -> None:
     except Exception:
         logger.error("Unable to load country configuration. Exiting.")
         return
-
-    seen_ids: Set[str] = set()
-    all_articles: List[Dict[str, object]] = []
-
-    for country in countries:
-        articles = collect_country_news(country, seen_ids)
-        all_articles.extend(articles)
-
-    logger.info("Total articles collected: %d", len(all_articles))
+    all_articles: List[Dict[str, object]] = collect_all_news(countries)
 
     persistence = SupabasePersistence()
     if persistence.ready:
-        persistence.save_raw_articles(all_articles)
+        try:
+            persistence.save_raw_articles(all_articles)
+            logger.info("Raw articles saved to Supabase (simulated)")
+        except Exception:
+            logger.warning("Supabase persistence failed, continuing without persistence.")
     else:
         logger.warning("Supabase persistence is unavailable. Raw articles will not be saved.")
 
-    logger.info("Finished initial startup")
+
+    reports = collect_reports(all_articles, countries)
 
 
 if __name__ == "__main__":

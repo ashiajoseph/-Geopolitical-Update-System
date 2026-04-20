@@ -1,19 +1,18 @@
 import logging
 from typing import Dict, List
-
 from src.models.HFModelLoader import HFModelLoader
+from src.models.Groq import GroqModel
 
 logger = logging.getLogger(__name__)
 
-# Initialize model loader
-model_loader = HFModelLoader(model_name="meta-llama/Llama-3.1-8B-Instruct")
-
+model_loader = HFModelLoader()
+groq_model_loader = GroqModel()
 
 class PerspectiveAgent:
     """Agent for analyzing country policy perspectives from news articles."""
 
     def __init__(self):
-        self.model_loader = model_loader
+        self.model_loader = groq_model_loader
         self.system_prompt = """
 You are a senior geopolitical intelligence analyst working for a policy research unit.
 
@@ -42,43 +41,57 @@ Focus on geopolitical meaning, not storytelling.
         print(f"ARTICLES: {len(articles_text)} characters")
 
         user_prompt = f"""
-You are a geopolitical intelligence analyst.
-Your task is to analyze news articles strictly from the perspective of: {country_name.upper()}.
-Use ONLY the articles below:
+You are a geopolitical intelligence analyst writing a professional NEWS REPORT.
+
+Your analysis must reflect ONLY the perspective of: {country_name.upper()}.
+
+CRITICAL:
+- You MUST use ONLY the provided articles.
+- You MUST NOT introduce any fact, event, or actor that is not explicitly present in the articles.
+- If a claim cannot be directly traced to the articles, DO NOT include it.
+
 
 Articles:
 {articles_text}
 
 TASK:
-Extract structured geopolitical intelligence.
+Write a structured geopolitical news report that combines narrative writing with analytical sections.
 
-Return output in the following format:
+OUTPUT FORMAT:
+
+- A factual headline reflecting {country_name.upper()}'s position or actions
+
+- A paragraph of  2–3 sentences summarizing the most important developments and stance of {country_name.upper()}
 
 1. POLICY STANCE
 - Bullet points describing official or implied policy direction
 
 2. KEY OFFICIAL ACTIONS / STATEMENTS
-- Who said
-- What action or statement
+- Who said or acted
+- What was said/done
 - Context (if available)
 
-3. STRATEGIC OBJECTIVES (if explicitly implied in sources)
+3. STRATEGIC OBJECTIVES
 - Only include if clearly supported by the articles
+- Otherwise: "Not mentioned in provided sources"
 
 4. REGIONAL / GLOBAL IMPACT
-- Effects caused by {country_name} actions or stance
+- Effects caused by {country_name.upper()} actions or stance
 - Military, diplomatic, or economic consequences
 
 5. TONE / SIGNALING
-- Choose from: Escalation, Deterrence, Defensive, Cooperative, Negotiation, Ambiguous
-- Provide brief justification from the articles
+- Choose ONE: Escalation, Deterrence, Defensive, Cooperative, Negotiation, Ambiguous
+- Provide a short justification based on the articles
+
+---
 
 RULES:
-- No repetition
-- No general world knowledge
+- Use ONLY the provided articles (no external knowledge)
 - No speculation
-- If multiple articles repeat the same idea → consolidate
-- If missing: write "Not mentioned in provided sources"
+- No repetition
+- Consolidate repeated information across articles
+- Be factual, neutral, and precise
+- If any section lacks evidence: write "Not mentioned in provided sources"
 """
         try:
             result = self.model_loader.generate(
