@@ -12,8 +12,6 @@ CONFIG_FILE = CONFIG_DIR / "countries.yml"
 
 
 def load_country_config() -> List[Dict[str, Any]]:
-    logger.info("Loading country configuration from %s", CONFIG_FILE)
-    
     try:
         with CONFIG_FILE.open("r", encoding="utf-8") as handle:
             config = yaml.safe_load(handle)

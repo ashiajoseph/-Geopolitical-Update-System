@@ -4,6 +4,8 @@ import time
 from typing import Dict, List, Set
 import cloudscraper
 import feedparser
+from dateutil import parser
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 RATE_LIMIT_SECONDS = 1
@@ -22,12 +24,21 @@ from bs4 import BeautifulSoup
 
 def clean_summary(text):
     if not text:
-        print("No summary text to clean.")
         return ""
 
     soup = BeautifulSoup(text, 'html.parser')
     clean = soup.get_text(separator=" ", strip=True)
     return clean
+
+def clean_date(date_str):
+    try:
+        # The parser creates a datetime object automatically
+        dt = parser.parse(date_str)
+        return dt
+    except (ValueError, TypeError) as e:
+        # print(f"Error parsing {date_str}: {e}")
+        return None
+
 
 def map_to_article(entry: Dict[str, object], country_code: str, country_name: str, source_url: str) -> Dict[str, object]:
     return {
@@ -37,13 +48,12 @@ def map_to_article(entry: Dict[str, object], country_code: str, country_name: st
         "title": entry.get("title", ""),
         "summary": clean_summary(entry.get("summary", entry.get("summary_detail", entry.get("description", "")))),
         "url": entry.get("link", ""),
-        "published_at": entry.get("published", entry.get("updated", "")),
+        "published_at": clean_date(entry.get("published", entry.get("updated", ""))),
         "source": source_url,
     }
 
 
 def fetch_rss_feed(url: str) -> Dict[str, object]:
-    # logger.info("Fetching RSS feed via Chrome-mimic: %s", url)
     try:
         scraper = cloudscraper.create_scraper(
             browser={
@@ -101,8 +111,18 @@ def collect_country_news(country: Dict[str, object], seen_ids: Set[str]) -> List
 
             seen_ids.add(article["id"])
             collected.append(article)
-
         time.sleep(RATE_LIMIT_SECONDS)
 
     logger.info("Collected %d articles for %s", len(collected), country_name)
     return collected
+
+def collect_all_news(countries: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    all_articles = []
+    seen_ids = set()
+
+    for country in countries:
+        articles = collect_country_news(country, seen_ids)
+        all_articles.extend(articles)
+
+    logger.info("Total articles collected: %d", len(all_articles))
+    return all_articles
