@@ -18,8 +18,8 @@ countries:
     rss_feeds:
       - https://www.aljazeera.com/xml/rss/all.xml
       - https://www.timesofisrael.com/feed/
-      - https://news.google.com/rss/search?q=Israel+war+Middle+East&hl=en-US&gl=US&ceid=US:en
-      - https://www.jpost.com/rss/rssfeedsarabisraeliconflict.aspx
+      # - https://news.google.com/rss/search?q=Israel+war+Middle+East&hl=en-US&gl=US&ceid=US:en
+      # - https://www.jpost.com/rss/rssfeedsarabisraeliconflict.aspx
       - https://www.jpost.com/rss/rssfeedspoliticsdiplomacy.aspx
       - https://www.jpost.com/rss/rssfeedsisraelnews.aspx
       - https://www.jpost.com/rss/rssfeedsiran
