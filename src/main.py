@@ -40,7 +40,7 @@ def main() -> None:
     persistence = SupabasePersistence()
     if persistence.ready:
         try:
-            persistence.save_raw_articles(all_articles)
+            # persistence.save_raw_articles(all_articles)
             logger.info("Raw articles saved to Supabase (simulated)")
         except Exception:
             logger.warning("Supabase persistence failed, continuing without persistence.")
